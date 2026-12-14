@@ -64,6 +64,7 @@ Object {
     "surname": "y",
   },
   "id": "4509eb05-79cb-405d-8aba-e1d0edaef309",
+  "normalizedStatus": "CONFIRMED",
   "notes": "",
   "optionId": "default",
   "optionName": "Daily Cruise Tour",
