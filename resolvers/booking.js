@@ -21,12 +21,12 @@ const resolvers = {
     productName: R.path(['availability', 'item', 'name']),
     cancellable: root => {
       const status = sourceStatus(root);
-      if (!status || status === 'cancelled' || status === 'rebooked') return false;
+      if (typeof root.status !== 'string' || status === 'cancelled' || status === 'rebooked') return false;
       return R.prop('is_eligible_for_cancellation', root);
     },
     editable: root => {
       const status = sourceStatus(root);
-      return Boolean(status) && status !== 'cancelled' && status !== 'rebooked';
+      return typeof root.status === 'string' && status !== 'cancelled' && status !== 'rebooked';
     },
     unitItems: ({ customers }) => customers.map(customer => ({
       unitItemId: customer.pk,
