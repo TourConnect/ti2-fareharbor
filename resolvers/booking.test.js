@@ -4,6 +4,16 @@ const { translateBooking } = require('./booking');
 const rawBooking = require('../__fixtures__/raw-booking');
 
 describe('translateBooking', () => {
+  it.each([
+    ['booked', 'Booked', 'CONFIRMED'],
+    ['cancelled', 'Cancelled', 'CANCELLED'],
+    ['rebooked', 'Rebooked', 'OTHER'],
+    [undefined, '', 'OTHER'],
+  ])('maps FareHarbor status %s and keeps its display value', async (status, label, normalizedStatus) => {
+    const booking = await translateBooking({ rootValue: { ...rawBooking, status }, typeDefs, query });
+    expect(booking).toMatchObject({ status: label, normalizedStatus });
+  });
+
   it('maps bookingDate from the FareHarbor created_at field', async () => {
     const booking = await translateBooking({
       rootValue: { ...rawBooking, created_at: '2022-08-02T01:14:05+0000' },
