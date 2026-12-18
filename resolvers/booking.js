@@ -2,6 +2,9 @@ const { makeExecutableSchema } = require('@graphql-tools/schema');
 const R = require('ramda');
 const { graphql } = require('graphql');
 
+const bookingStatuses = new Map([['booked', 'CONFIRMED'], ['cancelled', 'CANCELLED']]);
+const sourceStatus = root => (typeof root.status === 'string' ? root.status.toLowerCase() : '');
+
 const capitalize = sParam => {
   if (typeof sParam !== 'string') return '';
   const s = sParam.replace(/_/g, ' ');
@@ -17,14 +20,13 @@ const resolvers = {
     productId: R.path(['availability', 'item', 'pk']),
     productName: R.path(['availability', 'item', 'name']),
     cancellable: root => {
-      if (root.status.toLowerCase() === 'cancelled') return false;
-      if (root.status.toLowerCase() === 'rebooked') return false;
+      const status = sourceStatus(root);
+      if (typeof root.status !== 'string' || status === 'cancelled' || status === 'rebooked') return false;
       return R.prop('is_eligible_for_cancellation', root);
     },
     editable: root => {
-      if (root.status.toLowerCase() === 'cancelled') return false;
-      if (root.status.toLowerCase() === 'rebooked') return false;
-      return true;
+      const status = sourceStatus(root);
+      return typeof root.status === 'string' && status !== 'cancelled' && status !== 'rebooked';
     },
     unitItems: ({ customers }) => customers.map(customer => ({
       unitItemId: customer.pk,
@@ -89,7 +91,7 @@ const translateBooking = async ({ rootValue, typeDefs, query }) => {
     source: query,
   });
   if (retVal.errors) throw new Error(retVal.errors);
-  return retVal.data;
+  return { ...retVal.data, normalizedStatus: bookingStatuses.get(sourceStatus(rootValue)) || 'OTHER' };
 };
 
 module.exports = {
